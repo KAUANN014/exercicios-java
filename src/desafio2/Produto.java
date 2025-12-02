@@ -1,4 +1,5 @@
 package desafio2;
+
 import java.util.Objects;
 
 public class Produto {
@@ -7,7 +8,18 @@ public class Produto {
     private int quantidade;
 
     public Produto(String nome, double preco, int quantidade) {
-        this.nome = nome;
+
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nome do produto não pode ser vazio!");
+        }
+        if (preco < 0) {
+            throw new IllegalArgumentException("Preço não pode ser negativo!");
+        }
+        if (quantidade < 0) {
+            throw new IllegalArgumentException("Quantidade não pode ser negativa!");
+        }
+
+        this.nome = nome.trim();
         this.preco = preco;
         this.quantidade = quantidade;
     }
@@ -25,6 +37,9 @@ public class Produto {
     }
 
     public void setQuantidade(int quantidade) {
+        if (quantidade < 0) {
+            throw new IllegalArgumentException("Quantidade não pode ser negativa!");
+        }
         this.quantidade = quantidade;
     }
 
@@ -34,7 +49,8 @@ public class Produto {
 
     @Override
     public String toString() {
-        return "Produto: " + nome + " | Preço: R$" + preco + " | Quantidade: " + quantidade;
+        return String.format("Produto: %s | Preço: R$ %.2f | Quantidade: %d",
+                nome, preco, quantidade);
     }
 
     @Override

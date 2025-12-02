@@ -1,7 +1,8 @@
 package desafio2;
+
 import java.util.*;
 
-public class SIstemaEstoque {
+public class SistemaEstoque {
     private static Set<Produto> estoque = new HashSet<>();
     private static Scanner scanner = new Scanner(System.in);
 
@@ -34,19 +35,25 @@ public class SIstemaEstoque {
     }
 
     private static void cadastrarProduto() {
-        System.out.print("Nome: ");
-        String nome = scanner.nextLine();
-        System.out.print("Preço: ");
-        double preco = scanner.nextDouble();
-        System.out.print("Quantidade: ");
-        int quantidade = scanner.nextInt();
-        scanner.nextLine();
+        try {
+            System.out.print("Nome: ");
+            String nome = scanner.nextLine();
+            System.out.print("Preço: ");
+            double preco = scanner.nextDouble();
+            System.out.print("Quantidade: ");
+            int quantidade = scanner.nextInt();
+            scanner.nextLine();
 
-        Produto novo = new Produto(nome, preco, quantidade);
-        if (estoque.add(novo)) {
-            System.out.println(" Produto cadastrado!");
-        } else {
-            System.out.println(" Produto já existe!");
+            Produto novo = new Produto(nome, preco, quantidade);
+
+            if (estoque.add(novo)) {
+                System.out.println(" Produto cadastrado!");
+            } else {
+                System.out.println(" Produto já existe!");
+            }
+        } catch (Exception e) {
+            System.out.println("Erro ao cadastrar: " + e.getMessage());
+            scanner.nextLine();
         }
     }
 
@@ -58,47 +65,53 @@ public class SIstemaEstoque {
         estoque.forEach(System.out::println);
     }
 
-    private static void buscarProduto() {
+    private static Produto localizarProdutoPorNome() {
         System.out.print("Digite o nome do produto: ");
         String nome = scanner.nextLine();
-        estoque.stream()
+        return estoque.stream()
                 .filter(p -> p.getNome().equalsIgnoreCase(nome))
                 .findFirst()
-                .ifPresentOrElse(
-                        System.out::println,
-                        () -> System.out.println("Produto não encontrado!")
-                );
+                .orElse(null);
+    }
+
+    private static void buscarProduto() {
+        Produto produto = localizarProdutoPorNome();
+        if (produto != null) {
+            System.out.println(produto);
+        } else {
+            System.out.println("Produto não encontrado!");
+        }
     }
 
     private static void atualizarQuantidade() {
-        System.out.print("Nome do produto: ");
-        String nome = scanner.nextLine();
-        for (Produto p : estoque) {
-            if (p.getNome().equalsIgnoreCase(nome)) {
-                System.out.print("Nova quantidade: ");
-                int novaQtd = scanner.nextInt();
-                p.setQuantidade(novaQtd);
+        Produto produto = localizarProdutoPorNome();
+
+        if (produto != null) {
+            System.out.print("Nova quantidade: ");
+            int novaQtd = scanner.nextInt();
+            scanner.nextLine();
+            try {
+                produto.setQuantidade(novaQtd);
                 System.out.println(" Quantidade atualizada!");
-                return;
+            } catch (Exception e) {
+                System.out.println("Erro: " + e.getMessage());
             }
+        } else {
+            System.out.println("Produto não encontrado!");
         }
-        System.out.println("Produto não encontrado!");
     }
 
     private static void calcularValorTotal() {
         double total = estoque.stream()
                 .mapToDouble(Produto::valorTotal)
                 .sum();
-        System.out.println(" Valor total em estoque: R$ " + total);
+        System.out.printf(" Valor total em estoque: R$ %.2f%n", total);
     }
 
     private static void gerarRelatorio() {
-        Map<String, Integer> relatorio = new HashMap<>();
-        for (Produto p : estoque) {
-            relatorio.put(p.getNome(), p.getQuantidade());
-        }
         System.out.println("\n===== RELATÓRIO (Map) =====");
-        relatorio.forEach((nome, qtd) -> System.out.println(nome + " → " + qtd + " unidades"));
+        estoque.forEach(p ->
+                System.out.println(p.getNome() + " → " + p.getQuantidade() + " unidades")
+        );
     }
-
 }
